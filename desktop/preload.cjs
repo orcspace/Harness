@@ -3,5 +3,6 @@ contextBridge.exposeInMainWorld('ade',{
   project:()=>ipcRenderer.invoke('project'),
   attach:()=>ipcRenderer.invoke('attach'),
   model:()=>ipcRenderer.invoke('model'),
-  ask:messages=>ipcRenderer.invoke('ask',messages)
+  stop:()=>ipcRenderer.invoke('stop'),
+  ask:(messages,format)=>ipcRenderer.invoke('ask',messages,format)
 })

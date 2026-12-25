@@ -1,4 +1,4 @@
-const {app, BrowserWindow, dialog, ipcMain} = require('electron')
+const {app, nativeTheme, BrowserWindow, dialog, ipcMain} = require('electron')
 const path = require('node:path')
 const fs = require('node:fs/promises')
 const complete = require('./provider.cjs')
@@ -7,6 +7,7 @@ delete process.env.DEEPSEEK_API_KEY
 const model = process.env.DEEPSEEK_MODEL || 'deepseek-v4-flash'
 
 app.whenReady().then(() => {
+  nativeTheme.themeSource = "dark"
   const win = new BrowserWindow({
     width: 1220, height: 800, minWidth: 820, minHeight: 540,
     backgroundColor: '#141519', autoHideMenuBar: true,
@@ -35,7 +36,22 @@ app.whenReady().then(() => {
     return {name,text}
   })
   ipcMain.handle('model',()=>model)
-  ipcMain.handle('ask',(_,messages)=>complete(messages,key,model))
+  const requests = new Set()
+  function stop() {
+    for (const controller of requests) controller.abort()
+  }
+  win.webContents.on('did-start-navigation',stop)
+  win.on('closed',stop)
+  ipcMain.handle('stop',stop)
+  ipcMain.handle('ask',async (_,messages,format)=>{
+    const controller = new AbortController()
+    requests.add(controller)
+    try {
+      return await complete(messages,key,model,controller.signal,format)
+    } finally {
+      requests.delete(controller)
+    }
+  })
   win.loadFile(path.join(__dirname,'../dist/index.html'))
 })
 app.on('window-all-closed',()=>app.quit())
