@@ -1,0 +1,31 @@
+{
+ "name": "ade-desktop",
+ "version": "0.1.0",
+ "private": true,
+ "main": "desktop/main.cjs",
+ "scripts": {
+  "build": "vite build --base=./",
+  "start": "npm run build && electron .",
+  "pack": "npm run build && electron-builder --dir"
+ },
+ "build": {
+  "files": [
+   "dist/**",
+   "desktop/**",
+   "assets/**"
+  ],
+  "icon": "assets/icon.png",
+  "directories": {
+   "output": "release"
+  }
+ },
+ "devDependencies": {
+  "electron": "45.8.2",
+  "electron-builder": "26.18.0",
+  "vite": "8.4.6"
+ },
+ "dependencies": {
+  "react": "19.3.1",
+  "react-dom": "19.3.1"
+ }
+}
